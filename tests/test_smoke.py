@@ -1,20 +1,22 @@
-import unittest
+import pytest
 
 from app import create_app
 
 
-class LoginPageSmokeTest(unittest.TestCase):
-    def setUp(self):
-        self.app = create_app()
-        self.app.config.update(TESTING=True, SECRET_KEY="test-secret-key")
-        self.client = self.app.test_client()
+@pytest.fixture
+def client():
+    app = create_app()
+    app.config.update(
+        TESTING=True,
+        SECRET_KEY="test-secret-key"
+    )
 
-    def test_login_page_is_available(self):
-        response = self.client.get("/login")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("Войти в систему", response.get_data(as_text=True))
+    with app.test_client() as client:
+        yield client
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_login_page_is_available(client):
+    response = client.get("/login")
+
+    assert response.status_code == 200
+    assert "Войти в систему" in response.get_data(as_text=True)
